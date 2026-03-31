@@ -8,7 +8,9 @@ import yaml
 from wyzebridge.bridge_utils import env_bool
 from wyzebridge.logging import logger
 
-MTX_CONFIG = "/app/mediamtx.yml"
+# Use APP_DIR env var to locate mediamtx files; defaults to /app for Docker.
+_APP_DIR = getenv("APP_DIR", "/app")
+MTX_CONFIG = f"{_APP_DIR}/mediamtx.yml"
 
 RECORD_LENGTH = env_bool("RECORD_LENGTH", "60s")
 RECORD_KEEP = env_bool("RECORD_KEEP", "0s")
@@ -137,7 +139,7 @@ class MtxServer:
         if self.sub_process:
             return
         logger.info(f"[MTX] starting MediaMTX {getenv('MTX_TAG')}")
-        self.sub_process = Popen(["/app/mediamtx", "/app/mediamtx.yml"])
+        self.sub_process = Popen([f"{_APP_DIR}/mediamtx", f"{_APP_DIR}/mediamtx.yml"])
 
     def stop(self):
         if not self.sub_process:
@@ -192,7 +194,7 @@ class MtxServer:
 
 def mtx_version() -> str:
     try:
-        with open("/MTX_TAG", "r") as tag:
+        with open(f"{_APP_DIR}/MTX_TAG", "r") as tag:
             return tag.read().strip()
     except FileNotFoundError:
         return ""
